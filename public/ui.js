@@ -58,3 +58,20 @@ export function fmtDateTime(iso) {
 
 /** Only http(s) links are rendered as links; anything else (javascript:, data:) becomes '#'. */
 export const safeUrl = u => (/^https?:\/\//i.test(String(u || '')) ? String(u) : '#');
+
+/** In-page confirm (window.confirm is blocked in sandboxed frames such as the preview). Resolves true/false. */
+export function ask(message, okLabel = 'Đồng ý') {
+  return new Promise(resolve => {
+    const wrap = document.createElement('div');
+    wrap.className = 'modal-wrap';
+    wrap.innerHTML = `<div class="modal card" role="alertdialog" aria-modal="true" aria-labelledby="ask-msg"><p id="ask-msg"></p><div class="row" style="justify-content:flex-end"><button class="btn secondary" data-k="no">Hủy</button><button class="btn" data-k="yes"></button></div></div>`;
+    wrap.querySelector('#ask-msg').textContent = message;
+    wrap.querySelector('[data-k=yes]').textContent = okLabel;
+    const done = v => { wrap.remove(); document.removeEventListener('keydown', key); resolve(v); };
+    const key = e => { if (e.key === 'Escape') done(false); };
+    wrap.addEventListener('click', e => { const k = e.target.closest('[data-k]'); if (k) { e.stopPropagation(); done(k.dataset.k === 'yes'); } else if (e.target === wrap) done(false); });
+    document.addEventListener('keydown', key);
+    document.body.append(wrap);
+    wrap.querySelector('[data-k=yes]').focus();
+  });
+}

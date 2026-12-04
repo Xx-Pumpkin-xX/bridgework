@@ -196,3 +196,5 @@ details summary { cursor: pointer; font-weight: 600; }
 .flow i { font-style: normal; color: var(--muted); }
 fieldset.field { border: 0; padding: 0; }
 fieldset.field > legend { padding: 0; margin-bottom: 6px; }
+.modal-wrap { position: fixed; inset: 0; background: rgba(31, 42, 72, .45); display: grid; place-items: center; z-index: 80; padding: 16px; }
+.modal { max-width: 440px; width: 100%; }

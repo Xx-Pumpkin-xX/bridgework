@@ -1,6 +1,6 @@
 // Project Lead workspace (#/admin/*).
 import { api } from '../api.js';
-import { html, raw, chip, sample, toast, fmtDateTime, safeUrl } from '../ui.js';
+import { html, raw, chip, sample, toast, fmtDateTime, safeUrl, ask } from '../ui.js';
 import { on, onSubmit, onChange, render, go, state } from '../app.js';
 import { input, textarea, select, checks, slotGrid, checkbox, radios } from '../forms.js';
 import {
@@ -185,8 +185,8 @@ function briefTab(d) {
   onSubmit('brief', async data => { await api('PUT', `/api/admin/tasks/${t.id}`, data); toast('Đã lưu brief'); render(); });
   on('send-sme', async () => { await api('POST', `/api/admin/tasks/${t.id}/send-to-sme`); toast('Đã gửi brief cho SME xác nhận'); render(); });
   on('open', async () => { await api('POST', `/api/admin/tasks/${t.id}/open`); toast('Đã mở tuyển — task hiện trên Hot Tasks'); go(`/admin/tasks/${t.id}?tab=match`); });
-  on('close', async () => { if (!confirm('Đóng task này? Task sẽ không còn trên Hot Tasks.')) return; await api('POST', `/api/admin/tasks/${t.id}/close`); toast('Đã đóng task'); render(); });
-  on('del-role', async el => { if (!confirm('Xóa vai này?')) return; await api('DELETE', `/api/admin/roles/${el.dataset.id}`); toast('Đã xóa vai'); render(); });
+  on('close', async () => { if (!await ask('Đóng task này? Task sẽ không còn trên Hot Tasks.')) return; await api('POST', `/api/admin/tasks/${t.id}/close`); toast('Đã đóng task'); render(); });
+  on('del-role', async el => { if (!await ask('Xóa vai này?')) return; await api('DELETE', `/api/admin/roles/${el.dataset.id}`); toast('Đã xóa vai'); render(); });
   onSubmit('add-role', async data => { await api('POST', `/api/admin/tasks/${t.id}/roles`, data); toast('Đã thêm vai'); render(); });
   onSubmit('edit-role', async (data, form) => { await api('PUT', `/api/admin/roles/${form.dataset.id}`, data); toast('Đã lưu vai'); render(); });
 
@@ -359,7 +359,7 @@ export async function studentDetail({ params }) {
   const d = await api('GET', `/api/admin/students/${encodeURIComponent(params.id)}`);
   const s = d.student;
   onSubmit('stu-edit', async data => { await api('PUT', `/api/admin/students/${s.id}`, data); toast('Đã lưu hồ sơ'); render(); });
-  on('merge', async el => { if (!confirm(`Gộp hồ sơ ${s.id} vào ${el.dataset.into}? Đơn và lời mời chuyển sang hồ sơ kia.`)) return; await api('POST', `/api/admin/students/${s.id}/merge`, { into: el.dataset.into }); toast('Đã gộp hồ sơ'); go(`/admin/students/${el.dataset.into}`); });
+  on('merge', async el => { if (!await ask(`Gộp hồ sơ ${s.id} vào ${el.dataset.into}? Đơn và lời mời chuyển sang hồ sơ kia.`)) return; await api('POST', `/api/admin/students/${s.id}/merge`, { into: el.dataset.into }); toast('Đã gộp hồ sơ'); go(`/admin/students/${el.dataset.into}`); });
   return layout('stu', html`<a href="#/admin/students">← Hồ sơ sinh viên</a>
     <div class="spread"><h1 style="margin:0">${s.full_name}${sample(s.is_sample)}</h1><span class="mono">${s.id}</span></div>
     ${s.merged_into ? html`<div class="notice warn">Hồ sơ này đã gộp vào <a href="#/admin/students/${s.merged_into}">${s.merged_into}</a>.</div>` : ''}

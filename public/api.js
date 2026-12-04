@@ -30,7 +30,7 @@ function demoSeed(scenario) {
 }
 
 export async function init() {
-  const forced = new URLSearchParams(location.search).get('demo') === '1';
+  const forced = new URLSearchParams(location.search).get('demo') === '1' || document.querySelector('meta[name=bw-mode][content=demo]') !== null;
   if (!forced) {
     try {
       const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 2500);

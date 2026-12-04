@@ -27,7 +27,6 @@ export async function home() {
   return html`
   <section class="hero"><div class="wrap hero-grid">
     <div>
-      <p class="mono muted">DỰ ÁN THẬT · 2–4 TUẦN · CÓ NGƯỜI DẪN ĐƯỜNG</p>
       <h1>Làm <span class="hl">dự án thật</span> cho doanh nghiệp, thay vì chờ một kỳ thực tập.</h1>
       <p class="lead">BridgeWork nhận nhu cầu từ SME và startup, chia thành task 2–4 tuần với đầu ra rõ ràng, rồi ghép từng vai trò với sinh viên phù hợp. Mỗi đội có một Project Lead theo sát từ brief đến nghiệm thu.</p>
       <div class="row"><a class="btn lg" href="#/tasks">Tìm task / Vào danh sách chờ</a><a class="btn lg secondary" href="#/sme">Gửi nhu cầu dự án</a></div>
@@ -251,7 +250,7 @@ export async function apply({ params, query }) {
 // ---- proof-of-work example (sample data) ---------------------------------------------
 export async function proof() {
   return html`<div class="wrap stack" style="padding-top:32px;max-width:900px">
-    <p class="mono muted">VÍ DỤ MINH HỌA · DỮ LIỆU MẪU</p>
+    <p class="small muted">Ví dụ minh họa — dữ liệu mẫu</p>
     <h1>Sau khi ghép đội</h1>
     <p>Đội nhận milestone, được PL review hằng tuần, doanh nghiệp nghiệm thu, và mỗi bạn nhận một hồ sơ <strong>Verified Proof-of-Work</strong>.</p>
     <div class="flow" aria-label="Các bước sau khi ghép"><span class="done">Đã chốt đội</span><i>→</i><span class="done">Milestone tuần 1</span><i>→</i><span class="done">Review</span><i>→</i><span class="done">Milestone tuần 2–3</span><i>→</i><span class="done">Nghiệm thu</span><i>→</i><span class="on">Proof-of-Work</span></div>
