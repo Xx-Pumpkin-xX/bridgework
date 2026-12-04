@@ -1,0 +1,27 @@
+# dependencies & build output
+node_modules/
+dist/
+build-info.json
+# databases (data must never enter git)
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+data/
+# uploads, archives, logs
+uploads/
+*.tar.gz
+*.zip
+*.tgz
+*.log
+logs/
+# every environment file (only the example is committed)
+.env
+.env.*
+!.env.example
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+shots/

@@ -1,0 +1,16 @@
+{
+  "name": "bridgework",
+  "version": "0.1.0",
+  "private": true,
+  "description": "BridgeWork — intake, matching and team confirmation for 2–4 week student projects",
+  "type": "module",
+  "engines": { "node": ">=22.9" },
+  "scripts": {
+    "start": "node scripts/build-info.js && node --no-warnings=ExperimentalWarning --env-file-if-exists=.env server/index.js",
+    "dev": "node --no-warnings=ExperimentalWarning --env-file-if-exists=.env --watch server/index.js",
+    "seed": "node --no-warnings=ExperimentalWarning --env-file-if-exists=.env scripts/seed.js",
+    "create-pl": "node --no-warnings=ExperimentalWarning --env-file-if-exists=.env scripts/create-pl.js",
+    "test": "node --no-warnings=ExperimentalWarning --test \"test/*.test.js\"",
+    "build:preview": "node scripts/build-preview.js"
+  }
+}
