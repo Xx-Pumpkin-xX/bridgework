@@ -31,11 +31,7 @@ export async function home() {
       <p class="lead">BridgeWork nhận nhu cầu từ SME và startup, chia thành task 2–4 tuần với đầu ra rõ ràng, rồi ghép từng vai trò với sinh viên phù hợp. Mỗi đội có một Project Lead theo sát từ brief đến nghiệm thu.</p>
       <div class="row"><a class="btn lg" href="#/tasks">Tìm task / Vào danh sách chờ</a><a class="btn lg secondary" href="#/sme">Gửi nhu cầu dự án</a></div>
     </div>
-    <figure class="board" aria-label="Minh họa: một task đã chốt đội trên bảng việc">
-      <article class="tk tk-back" aria-hidden="true">
-        <span class="code">BW-T101</span><strong>Tìm nút thắt giao hàng nội thành</strong>
-        <span class="stamp done">Đủ người</span>
-      </article>
+    <figure class="board" aria-label="Minh họa: Hải, Project Lead, vừa chốt đội cho một task">
       <article class="tk tk-front">
         <span class="pin" aria-hidden="true"></span>
         <div class="spread"><span class="code">BW-T001</span><span class="small muted">3 tuần · online</span></div>
@@ -44,14 +40,12 @@ export async function home() {
           <li><span class="av">MA</span><span><strong>Market Researcher</strong><br><span class="small muted">8 giờ/tuần</span></span><span class="ok" aria-label="đã xác nhận">✓</span></li>
           <li><span class="av">TH</span><span><strong>Content Strategist</strong><br><span class="small muted">8 giờ/tuần</span></span><span class="ok" aria-label="đã xác nhận">✓</span></li>
         </ul>
-        <div class="small" style="padding-right:118px">Check-in chung: <strong>Thứ 4 tối</strong></div>
+        <div class="small">Check-in chung: <strong>Thứ 4 tối</strong></div>
         <span class="stamp done big">Đã chốt</span>
       </article>
-      <aside class="note">
-        <span class="hai-face" aria-hidden="true">H</span>
-        <p><strong>Hải — Project Lead</strong><br>Đủ vai, đủ giờ, chung buổi check-in. Hai bên đã xác nhận.</p>
-      </aside>
-      <figcaption class="small muted">Minh họa với dữ liệu mẫu · mascot Hải do nhóm cung cấp</figcaption>
+      <p class="bubble-hai"><strong>Hải — Project Lead</strong><br>Đủ vai, đủ giờ, chung buổi check-in. Chốt đội!</p>
+      <img class="hai-img" src="brand/hai.webp" width="627" height="640" alt="Hải, hải cẩu vàng đeo thẻ PL, giơ phiếu task BridgeWork">
+      <figcaption class="small muted">Minh họa với dữ liệu mẫu</figcaption>
     </figure>
   </div></section>
 

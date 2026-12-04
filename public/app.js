@@ -70,13 +70,13 @@ function shell(path, content) {
   return html`
   ${demoBar()}
   <header class="top"><div class="wrap">
-    <a class="brand" href="#/"><span class="brand-mark" aria-hidden="true">B</span>BridgeWork</a>
+    <a class="brand" href="#/"><img src="brand/logo-light.png" width="565" height="120" alt="BridgeWork"></a>
     <button class="menu-btn" data-act="menu" aria-expanded="false" aria-controls="mainnav">Menu</button>
     <nav class="main" id="mainnav">${navLinks(path)}</nav>
   </div></header>
   <main id="main" tabindex="-1">${content}</main>
   <footer class="site"><div class="wrap spread">
-    <div><strong>BridgeWork</strong> — dự án thật 2–4 tuần cho sinh viên, từ SME/startup.<br>
+    <div><img src="brand/logo.png" width="565" height="120" alt="BridgeWork" style="height:26px;width:auto;display:block;margin-bottom:6px">Dự án thật 2–4 tuần cho sinh viên, từ SME/startup.<br>
       <span class="muted">Liên hệ & fanpage: <em>nhóm sẽ cung cấp</em>.</span></div>
     <div class="row"><a href="#/sme">Gửi nhu cầu dự án</a><a href="#/waitlist">Vào danh sách chờ</a></div>
   </div></footer>`;
