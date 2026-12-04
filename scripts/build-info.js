@@ -3,8 +3,9 @@
 import { execSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 const sh = c => { try { return execSync(c, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim(); } catch { return ''; } };
-const commit = sh('git rev-parse --short HEAD') || 'unknown';
-const branch = sh('git rev-parse --abbrev-ref HEAD') || 'unknown';
+// Cloudflare Workers Builds exposes the commit and branch as env vars; prefer git when present.
+const commit = sh('git rev-parse --short HEAD') || (process.env.WORKERS_CI_COMMIT_SHA || '').slice(0, 7) || 'unknown';
+const branch = sh('git rev-parse --abbrev-ref HEAD') || process.env.WORKERS_CI_BRANCH || 'unknown';
 const dirty = sh('git status --porcelain') !== '';
 const tracked = sh('git ls-files').split('\n');
 const secret = tracked.filter(f => /(^|\/)\.env($|\.)(?!example)|\.pem$|\.key$|id_rsa|\.db$|\.sqlite$/.test(f));

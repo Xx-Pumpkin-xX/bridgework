@@ -1,9 +1,17 @@
 # BridgeWork
 
 Web giới thiệu + nhận đăng ký + khu làm việc của Project Lead: **intake → brief → tìm người → review → chốt đội**.
-Node 22, SQLite có sẵn trong Node (`node:sqlite`), **không có dependency**.
 
-## Chạy thử trên máy (5 phút)
+- **Host chính: Cloudflare Workers** — giao diện là static assets, API + SQLite nằm trong một Durable Object. Deploy: [docs/RUNBOOK.md](docs/RUNBOOK.md) mục "Cloudflare".
+- **Chạy được cả trên Node 22** (SQLite có sẵn trong Node) — cùng code, không có dependency lúc chạy. `wrangler` chỉ là dev dependency.
+
+## Chạy bản Cloudflare trên máy
+
+```bash
+npm install && npm run cf:dev   # http://localhost:8787
+```
+
+## Chạy bằng Node (5 phút)
 
 ```bash
 # Node 22.9 trở lên
@@ -36,7 +44,8 @@ Trong web: Khu PL → Việc cần xử lý → "Nạp lại dữ liệu demo" (
 ## Kiểm thử
 
 ```bash
-npm test                   # 34 test: matching, luồng chốt đội, phân quyền, CSRF, cookie, migration, import CSV
+npm test                   # 36 test: matching, luồng chốt đội, phân quyền, CSRF, cookie, migration, import CSV, sao lưu
+python3 test/e2e.py http://localhost:8787/   # đi hết ca demo trong trình duyệt thật (cần Playwright)
 ```
 
 ## Bản preview không cần server
@@ -50,16 +59,18 @@ Không có server trả lời `/api/meta`, app tự chuyển sang chế độ de
 ## Cấu trúc
 
 ```
-shared/      logic dùng chung server + trình duyệt
-  service.js   mọi API route (bảng route không phụ thuộc framework)
-  matching.js  đánh giá ứng viên, kiểm tra đội
-  validate.js  kiểm tra input, độ đầy đủ của brief
-  schema.js    schema khai báo (nguồn sự thật cho DB)
-  seed.js      kịch bản demo — dựng bằng chính các API thật
-  csv.js       đọc CSV Google Forms
-server/      node:http, SQLite store, mật khẩu scrypt, phiên cookie
-public/      SPA (vanilla JS, hash router), CSS, font Be Vietnam Pro (OFL)
-scripts/     build-info, seed, create-pl, build-preview
+public/          SPA (vanilla JS, hash router), CSS, font Be Vietnam Pro (OFL), _headers (Cloudflare)
+  shared/        logic dùng chung server + Worker + trình duyệt
+    service.js   mọi API route (bảng route không phụ thuộc framework)
+    matching.js  đánh giá ứng viên, kiểm tra đội
+    validate.js  kiểm tra input, độ đầy đủ của brief
+    schema.js    schema khai báo (nguồn sự thật cho DB)
+    seed.js      kịch bản demo — dựng bằng chính các API thật
+    csv.js       đọc CSV Google Forms
+server/          api.js (lớp HTTP dùng chung), sql-store.js (+ driver node:sqlite), auth.js, index.js (Node)
+worker/          Cloudflare Worker + Durable Object (driver SQLite của DO)
+wrangler.jsonc   cấu hình Cloudflare
+scripts/         build-info, seed, create-pl, build-preview
 test/        node:test
 docs/        quyết định, BRD, SRS, user stories, quy trình, truy vết
 ```

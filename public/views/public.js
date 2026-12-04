@@ -31,18 +31,28 @@ export async function home() {
       <p class="lead">BridgeWork nhận nhu cầu từ SME và startup, chia thành task 2–4 tuần với đầu ra rõ ràng, rồi ghép từng vai trò với sinh viên phù hợp. Mỗi đội có một Project Lead theo sát từ brief đến nghiệm thu.</p>
       <div class="row"><a class="btn lg" href="#/tasks">Tìm task / Vào danh sách chờ</a><a class="btn lg secondary" href="#/sme">Gửi nhu cầu dự án</a></div>
     </div>
-    <aside class="hai" aria-label="Giới thiệu Project Lead Hải">
-      <div class="row" style="align-items:flex-start;gap:16px">
-        <div class="hai-face" aria-hidden="true">H</div>
-        <div class="bubble"><strong>Chào, mình là Hải — Project Lead.</strong><br>Mình biến nhu cầu của doanh nghiệp thành một brief rõ ràng, tìm đúng người cho từng vai và ở cạnh đội đến buổi nghiệm thu.</div>
-      </div>
-      <ul class="small" style="margin:16px 0 0;padding-left:18px">
-        <li>Chốt đầu ra, tiêu chí nghiệm thu và mốc review với SME</li>
-        <li>Giải thích được vì sao mỗi bạn được ghép vào vai</li>
-        <li>Kiểm tra đội đủ vai, đủ giờ và có buổi check-in chung</li>
-      </ul>
-      <p class="small muted" style="margin:12px 0 0">Mascot Hải: hình minh họa do nhóm cung cấp.</p>
-    </aside>
+    <figure class="board" aria-label="Minh họa: một task đã chốt đội trên bảng việc">
+      <article class="tk tk-back" aria-hidden="true">
+        <span class="code">BW-T101</span><strong>Tìm nút thắt giao hàng nội thành</strong>
+        <span class="stamp done">Đủ người</span>
+      </article>
+      <article class="tk tk-front">
+        <span class="pin" aria-hidden="true"></span>
+        <div class="spread"><span class="code">BW-T001</span><span class="small muted">3 tuần · online</span></div>
+        <h3>Chân dung khách Gen Z &amp; kế hoạch nội dung</h3>
+        <ul class="slots">
+          <li><span class="av">MA</span><span><strong>Market Researcher</strong><br><span class="small muted">8 giờ/tuần</span></span><span class="ok" aria-label="đã xác nhận">✓</span></li>
+          <li><span class="av">TH</span><span><strong>Content Strategist</strong><br><span class="small muted">8 giờ/tuần</span></span><span class="ok" aria-label="đã xác nhận">✓</span></li>
+        </ul>
+        <div class="small" style="padding-right:118px">Check-in chung: <strong>Thứ 4 tối</strong></div>
+        <span class="stamp done big">Đã chốt</span>
+      </article>
+      <aside class="note">
+        <span class="hai-face" aria-hidden="true">H</span>
+        <p><strong>Hải — Project Lead</strong><br>Đủ vai, đủ giờ, chung buổi check-in. Hai bên đã xác nhận.</p>
+      </aside>
+      <figcaption class="small muted">Minh họa với dữ liệu mẫu · mascot Hải do nhóm cung cấp</figcaption>
+    </figure>
   </div></section>
 
   <section class="band alt"><div class="wrap stack">

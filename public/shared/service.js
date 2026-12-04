@@ -666,6 +666,15 @@ route('POST', '/api/admin/roles/:id/reopen', 'pl', ctx => {
   return { ok: true };
 });
 
+// Backup: every table as JSON, without password hashes (sessions are never exported).
+route('GET', '/api/admin/export', 'pl', ctx => {
+  const tables = {};
+  for (const t of ['students', 'companies', 'requests', 'tasks', 'roles', 'applications', 'reviews', 'invitations', 'teams', 'team_members', 'events'])
+    tables[t] = ctx.store.find(t);
+  tables.users = ctx.store.find('users').map(({ password_hash, ...u }) => u);
+  return { exported_at: ctx.store.now(), build: ctx.build || null, tables };
+});
+
 route('GET', '/api/admin/events', 'pl', ctx => ctx.store.find('events').slice(-300).reverse());
 
 // import -----------------------------------------------------------------------------

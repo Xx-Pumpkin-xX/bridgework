@@ -3,7 +3,7 @@
 // Prints the database path before and the row counts after, so "nothing happened" is visible.
 import { resolve } from 'node:path';
 import { SqliteStore } from '../server/store-sqlite.js';
-import { seed } from '../shared/seed.js';
+import { seed } from '../public/shared/seed.js';
 import { hashPassword, verifyPassword } from '../server/auth.js';
 import { config } from '../server/index.js';
 const scenario = process.argv[2] || 'matching';

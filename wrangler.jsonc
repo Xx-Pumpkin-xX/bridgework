@@ -1,0 +1,32 @@
+{
+  // Cloudflare Workers config. Deploy: see docs/RUNBOOK.md ("Cloudflare").
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bridgework",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  // Writes build-info.json (commit, branch, time) before bundling; /healthz reports it.
+  "build": { "command": "node scripts/build-info.js" },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/healthz"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "DB", "class_name": "BridgeworkDB" }]
+  },
+  // SQLite-backed Durable Object (required on the Workers Free plan). Never edit an applied migration.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["BridgeworkDB"] }],
+  // Keep variables set in the dashboard (PL_EMAIL, PL_NAME, PUBLIC_ORIGIN) across deploys.
+  "keep_vars": true,
+  "vars": {
+    // 1 = demo accounts, demo bar and "Nạp lại dữ liệu demo". Set "0" before collecting real profiles.
+    "DEMO_MODE": "1",
+    // Lower password-hash cost: the Workers Free plan has little CPU per request.
+    "SCRYPT_N": "8192",
+    "SESSION_DAYS": "7",
+    // Name of the Durable Object holding the database. A new name = a new, empty database.
+    "DB_NAME": "main"
+  },
+  "observability": { "enabled": true }
+}

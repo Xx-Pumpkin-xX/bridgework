@@ -1,6 +1,6 @@
 # Quy trình: từ yêu cầu SME đến đội đã chốt
 
-_2026-12-04 · Trạng thái: hiện hành, khớp với các route trong `shared/service.js`. Gồm cả nhánh thất bại._
+_2026-12-04 · Trạng thái: hiện hành, khớp với các route trong `public/shared/service.js`. Gồm cả nhánh thất bại._
 
 ```mermaid
 flowchart TD

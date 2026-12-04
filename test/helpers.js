@@ -1,6 +1,6 @@
-import { MemoryStore } from '../shared/store-memory.js';
-import { seed } from '../shared/seed.js';
-import { dispatch } from '../shared/service.js';
+import { MemoryStore } from '../public/shared/store-memory.js';
+import { seed } from '../public/shared/seed.js';
+import { dispatch } from '../public/shared/service.js';
 export const fakeAuth = { hash: p => 'h$' + p, verify: (p, h) => h === 'h$' + p };
 export function world(scenario = 'matching') {
   const store = new MemoryStore();

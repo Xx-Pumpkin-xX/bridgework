@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateCandidate, checkTeam, teamReadyToLock, missingProfileFields } from '../shared/matching.js';
+import { evaluateCandidate, checkTeam, teamReadyToLock, missingProfileFields } from '../public/shared/matching.js';
 
 const task = { id: 'T', start_date: '2026-12-14', checkin_slot: 'T4-toi', mode: 'online' };
 const role = { id: 'R1', name: 'Market Researcher', area: 'research', min_skills: ['research'], hours_per_week: 8, slots: 1 };

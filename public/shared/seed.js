@@ -59,8 +59,9 @@ export function seed(store, auth, scenario = 'start') {
 
   // 3. Accounts
   const company1 = store.find('companies', { contact_email: 'sme@bridgework.demo' })[0];
+  const demoHash = auth.hash(DEMO_PASSWORD); // one hash for all demo accounts: hashing is the costly step on small hosts
   for (const a of DEMO_ACCOUNTS) {
-    store.insert('users', { email: a.email, role: a.role, name: a.name, password_hash: auth.hash(DEMO_PASSWORD), is_demo: true,
+    store.insert('users', { email: a.email, role: a.role, name: a.name, password_hash: demoHash, is_demo: true,
       student_id: a.role === 'student' ? sid(a.email) : '', company_id: a.role === 'sme' ? company1.id : '' });
   }
 

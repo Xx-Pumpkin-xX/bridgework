@@ -7,6 +7,8 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { createServer, config } from '../server/index.js';
 import { SqliteStore } from '../server/store-sqlite.js';
+import { ensureBootstrapPl } from '../server/api.js';
+import { verifyPassword } from '../server/auth.js';
 
 let srv, base, dir;
 const logs = [];
@@ -69,11 +71,11 @@ test('malformed JSON → 400, not 500', async () => {
   assert.equal(r.status, 400);
 });
 
-test('static serving cannot escape public/ or shared/', async () => {
-  for (const p of ['/../package.json', '/%2e%2e/package.json', '/shared/../server/auth.js', '/..%2fdata/test.db']) {
+test('static serving cannot escape public/ or expose _headers', async () => {
+  for (const p of ['/_headers', '/../package.json', '/%2e%2e/package.json', '/shared/../server/auth.js', '/..%2fdata/test.db']) {
     const r = await fetch(base + p);
     const text = await r.text();
-    assert.ok(!text.includes('"scripts"') && !text.includes('scryptSync') && !text.includes('SQLite format'), `leaked ${p}`);
+    assert.ok(!text.includes('Content-Security') && !text.includes('"scripts"') && !text.includes('scryptSync') && !text.includes('SQLite format'), `leaked ${p}`);
   }
   const ok = await fetch(base + '/shared/constants.js');
   assert.equal(ok.status, 200, 'control: shared modules are served');
@@ -117,5 +119,18 @@ test('SQLite store round-trips json/bool/int and rolls back a failed transaction
   assert.throws(() => s.tx(() => { s.insert('students', { full_name: 'B', email: 'b@x.vn' }); throw new Error('boom'); }), /boom/);
   assert.equal(s.find('students', { email: 'b@x.vn' }).length, 0);
   assert.throws(() => s.update('events', 'x', {}), /append-only/);
+  s.close();
+});
+
+test('bootstrap PL is created once from config, and refused with a short password (control)', () => {
+  const s = new SqliteStore(join(dir, 'boot.db'), { log: () => {} });
+  const out = [];
+  ensureBootstrapPl(s, { email: 'Hai@BridgeWork.vn', password: 'short' }, l => out.push(l));
+  assert.equal(s.find('users').length, 0); assert.match(out[0], /shorter than 12/);
+  ensureBootstrapPl(s, { email: 'Hai@BridgeWork.vn', password: 'a-long-secret-123' }, l => out.push(l));
+  ensureBootstrapPl(s, { email: 'hai@bridgework.vn', password: 'a-long-secret-123' }, l => out.push(l));
+  const users = s.find('users');
+  assert.equal(users.length, 1); assert.equal(users[0].role, 'pl'); assert.equal(users[0].email, 'hai@bridgework.vn');
+  assert.ok(verifyPassword('a-long-secret-123', users[0].password_hash));
   s.close();
 });

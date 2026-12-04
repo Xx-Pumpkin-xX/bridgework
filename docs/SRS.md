@@ -39,6 +39,8 @@ _Ký hiệu **[GĐ]** = giả định chưa được nhóm xác nhận (xem DECI
 - **F-40** Ba vai: PL, Sinh viên, SME. SV/SME tự đăng ký, tài khoản nối với hồ sơ/doanh nghiệp theo email. PL tạo bằng lệnh `create-pl`.
 - **F-41** Hot Tasks lọc theo mảng; task có vai còn mở xếp trước. Chi tiết task có mã, đầu ra, vai, lịch, thời lượng, hình thức, hạn ứng tuyển, thù lao.
 - **F-42** Chế độ demo: tài khoản demo, chuyển vai nhanh, nạp lại 3 kịch bản.
+- **F-43** PL tải bản sao lưu JSON của mọi bảng; bản sao lưu không chứa hash mật khẩu và phiên.
+- **F-44** PL đầu tiên được tạo lúc khởi động từ `PL_EMAIL` + `PL_PASSWORD` (≥12 ký tự), chỉ khi email chưa có tài khoản.
 
 ## 2. Phi chức năng
 
@@ -55,5 +57,6 @@ _Ký hiệu **[GĐ]** = giả định chưa được nhóm xác nhận (xem DECI
 | **N-09 Schema** | Cột mới đến DB cũ qua migration kiểm-tra-rồi-ALTER, in ra từng thay đổi. | test "migration adds…" |
 | **N-10 Bản build** | `/healthz` trả commit, nhánh, giờ build, cờ dirty. Build từ chối nếu file bí mật/DB bị track. | `curl /healthz` |
 | **N-11 Di động** | Trang chủ và 3 form dùng được ở bề ngang 390px; vùng chạm ≥44px. | `test/e2e.py` chụp màn hình mobile |
-| **N-12 Khi phụ thuộc hỏng** | Không có dịch vụ ngoài. Mất server → bản preview vẫn chạy luồng demo trong trình duyệt. Mất volume → mất dữ liệu (xem RUNBOOK, sao lưu). | — |
-| **N-13 Vận hành** | Lỗi trong request được ghi log và trả 500, tiến trình sống tiếp; nền tảng chịu trách nhiệm restart khi tiến trình chết. **[GĐ]** không ai trực ngoài giờ. | RUNBOOK |
+| **N-12 Khi phụ thuộc hỏng** | Phụ thuộc duy nhất là Cloudflare (Worker + Durable Object). Cloudflare lỗi → site và API cùng ngừng; bản preview trên Claude vẫn chạy luồng demo. Rollback code không đụng dữ liệu. | RUNBOOK "Khi có lỗi" |
+| **N-13 Vận hành** | Lỗi trong request được ghi log và trả 500, không làm chết Durable Object/tiến trình. Phong là người xử lý khi lỗi. | RUNBOOK |
+| **N-14 Cùng một luật trên mọi nơi chạy** | Node, Cloudflare và bản preview gọi cùng `public/shared/service.js`; Node và Cloudflare dùng cùng `server/api.js` + `SqlStore`. | e2e.py chạy qua trên cả ba |

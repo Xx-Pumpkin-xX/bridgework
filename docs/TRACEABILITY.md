@@ -1,7 +1,7 @@
 # Truy vết yêu cầu → code → test
 
 _2026-12-04 · Trạng thái: hiện hành. Trỏ theo **file + route/hàm**, không theo số dòng._
-_Route nằm trong bảng `route(...)` của `shared/service.js`; tìm bằng `grep -n "'/api/..." shared/service.js`._
+_Route nằm trong bảng `route(...)` của `public/shared/service.js`; tìm bằng `grep -n "'/api/..." public/shared/service.js`. Mọi đường dẫn `shared/` bên dưới nằm trong `public/shared/`._
 
 | Yêu cầu | Story | Code | Test |
 |---|---|---|---|
@@ -29,22 +29,25 @@ _Route nằm trong bảng `route(...)` của `shared/service.js`; tìm bằng `g
 | F-40 | — | route `POST /api/auth/signup`; scripts/create-pl.js | — (chưa có test riêng) |
 | F-41 | — | route `GET /api/tasks` (lọc + sắp xếp) | e2e.py (02-tasks) |
 | F-42 | — | shared/seed.js `seed`; route `POST /api/admin/demo/reset` | flow.test.js "scenario matching…" |
+| F-43 | — | route `GET /api/admin/export`; view `log` (public/views/admin.js) | flow.test.js "export is PL-only…" |
+| F-44 | — | `ensureBootstrapPl` (server/api.js), gọi từ server/index.js và worker/index.js | server.test.js "bootstrap PL…" |
+| N-14 | — | `handleApi` (server/api.js); `SqlStore` (server/sql-store.js); `doDriver` (worker/index.js); `nodeDriver` (server/store-sqlite.js) | e2e.py trên Node, `wrangler dev` và bản preview |
 | N-01 | — | `APPEND_ONLY` (shared/schema.js); `update`/`remove` trong cả hai store | flow.test.js "reviews and events are append-only"; server.test.js "SQLite store round-trips…" |
 | N-04 | — | `dispatch` (shared/service.js) | flow.test.js "roles: …" |
-| N-05 | — | `writeAllowed` (server/index.js) | server.test.js "cross-site write…" |
+| N-05 | — | `writeAllowed` (server/api.js) | server.test.js "cross-site write…" |
 | N-06 | — | server/auth.js `cookieAttrs`, `setCookie`, `clearCookie`, `hashPassword` | server.test.js "logout clears…" |
-| N-07 | — | `clean.*` (shared/validate.js); `readBody` + `try/catch` trong `createServer` | server.test.js "a boolean password…", "malformed JSON…" |
-| N-08 | — | server/store-sqlite.js (`q`, tham số `?`) | server.test.js "search input with SQL-looking text…" |
-| N-09 | — | `SqliteStore.migrate` | server.test.js "migration adds…" |
+| N-07 | — | `clean.*` (shared/validate.js); `handleApi` (server/api.js); `try/catch` trong `createServer` và `BridgeworkDB.fetch` | server.test.js "a boolean password…", "malformed JSON…" |
+| N-08 | — | server/sql-store.js (`q`, tham số `?`) | server.test.js "search input with SQL-looking text…" |
+| N-09 | — | `SqlStore.migrate` (server/sql-store.js) | server.test.js "migration adds…" |
 | N-10 | — | scripts/build-info.js; `/healthz` | thủ công: `curl localhost:3000/healthz` |
 | — | — | `serveStatic` (chặn thoát thư mục) | server.test.js "static serving cannot escape…" |
 
 ## Tự kiểm
 
 ```bash
-npm test                                   # 34 test, phải "fail 0"
-grep -c "^route(" shared/service.js        # số route (hiện 48)
-DEMO_MODE=1 DB_FILE=/tmp/e2e.db npm start & python3 test/e2e.py http://localhost:3000/
+npm test                                   # 36 test, phải "fail 0"
+grep -c "^route(" public/shared/service.js # số route (hiện 49)
+npm run cf:dev & python3 test/e2e.py http://localhost:8787/
 ```
 
 ## Đã biết chưa có test

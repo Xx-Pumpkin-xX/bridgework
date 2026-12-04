@@ -1,6 +1,6 @@
 # BridgeWork — Brief & quyết định kỹ thuật
 
-_Ngày: 2026-12-04 · Trạng thái: đang dùng · Người ghi: Phong (cùng Claude)_
+_Ngày: 2026-12-04 (cập nhật cùng ngày: Cloudflare, concept) · Trạng thái: đang dùng · Người ghi: Phong (cùng Claude)_
 _Nguồn yêu cầu: "BridgeWork — Bàn giao yêu cầu cho bạn làm tech" (bản .md nhóm gửi)._
 
 ## Tóm tắt brief (dưới 1 trang)
@@ -11,7 +11,7 @@ _Nguồn yêu cầu: "BridgeWork — Bàn giao yêu cầu cho bạn làm tech" (
 | **Ai dùng** | Khách (xem trang, gửi form) · Sinh viên (tài khoản demo: xem lời mời, đơn, xác nhận đội) · SME (tài khoản demo: xác nhận brief, xác nhận đội) · PL/admin (toàn bộ quy trình). |
 | **Không được mất** | Đơn ứng tuyển, kết quả review, xác nhận đội, nhật ký thao tác. Review và nhật ký **chỉ thêm dòng**, không sửa/xóa; review lại = thêm một dòng review mới. |
 | **Không được tuyên bố** | Thù lao, deadline, số liệu đối tác chỉ hiện như thông tin thật khi PL đánh dấu **đã xác nhận**. Mọi dữ liệu mẫu hiện nhãn "Mẫu". |
-| **Chạy ở đâu** | Một tiến trình Node 22 + một file SQLite. Deploy được lên Railway/Fly.io (cần volume) hoặc VPS. Bản preview chạy hoàn toàn trên trình duyệt với dữ liệu mẫu. |
+| **Chạy ở đâu** | **Cloudflare Workers** (giao diện = static assets, API + SQLite trong một Durable Object). Cùng code vẫn chạy được trên Node 22 + file SQLite. Bản preview chạy hoàn toàn trên trình duyệt với dữ liệu mẫu. |
 | **Giả định (chưa được trả lời)** | Xem mục "Giả định" bên dưới. |
 
 ## Quyết định
@@ -29,6 +29,11 @@ _Nguồn yêu cầu: "BridgeWork — Bàn giao yêu cầu cho bạn làm tech" (
 | D9 | **Trả 404 (không phải 403) khi người dùng xem bản ghi không thuộc quyền** | Không xác nhận bản ghi tồn tại. | — |
 | D10 | **Cột thêm sau bản đầu đi qua migration "kiểm tra rồi ALTER"** sinh từ `shared/schema.js` | `CREATE TABLE IF NOT EXISTS` không thêm cột vào DB cũ. | — |
 | D11 | **Ngôn ngữ giao diện: tiếng Việt; tên 9 mảng giữ nguyên như spec** | Đối tượng là sinh viên/SME Việt Nam. | — |
+| D12 | **Host trên Cloudflare Workers; database = SQLite trong một Durable Object** (2026-12-04) | Phong host trên Cloudflare. SQL API của Durable Object là SQLite **đồng bộ**, nên `SqlStore` và bảng route chạy nguyên vẹn — chỉ thêm một driver (`worker/index.js`). Một tài khoản, gói Free, không có dịch vụ thứ hai phải trông. | **Supabase**: phải viết lại tầng dữ liệu sang Postgres + async và thêm một dịch vụ, một bộ khóa; gói Free tạm dừng project khi lâu không dùng. **D1**: cũng SQLite nhưng API async → phải đổi mọi handler sang `await`. |
+| D13 | **Một Durable Object tên `main` giữ toàn bộ dữ liệu** | Quy mô vài nghìn dòng; một DO xử lý tuần tự nên không có tranh chấp ghi. | Chia nhiều DO theo task: phức tạp, chưa cần. |
+| D14 | **Tạo PL đầu tiên từ biến `PL_EMAIL` + secret `PL_PASSWORD` lúc khởi động; sao lưu bằng nút "Tải bản sao lưu (JSON)"** | Cloudflare không có shell để chạy `create-pl` hay `sqlite3 .backup`. | — |
+| D15 | **Giá thành băm mật khẩu ghi trong từng hash; Cloudflare dùng `SCRYPT_N=8192`** | Worker gói Free ít CPU mỗi request; hạ chi phí mà không làm hỏng hash cũ. | — |
+| D16 | **Concept "bảng việc giấy"**: nền kem, mực navy, highlight vàng, bóng đổ lệch như giấy cắt; hero là một phiếu task ghim trên bảng, có tem "Đã chốt" và ghi chú của Hải | Lấy từ chính sản phẩm (phiếu việc, con dấu, giấy ghi chú) và hợp với loạt ảnh papercraft của fanpage; giữ đúng 4 màu nhận diện. Phong để Claude chọn. | Landing page kiểu SaaS (thẻ trắng, gradient): giống mọi web AI tạo. |
 
 ## Giả định (chưa có câu trả lời — sửa ở đây khi nhóm chốt)
 
@@ -39,8 +44,8 @@ _Nguồn yêu cầu: "BridgeWork — Bàn giao yêu cầu cho bạn làm tech" (
 - A5. Yêu cầu SME trên 4 tuần không bị chặn; được gắn cờ "Cần tư vấn / chia chặng" để PL xử lý.
 - A6. Không gửi email/Zalo tự động ở bản đầu; trạng thái và lời mời hiện trong cổng của SV/SME.
 
-## Câu hỏi còn mở cho nhóm
+## Câu hỏi đã trả lời (2026-12-04)
 
-1. Hosting nào và ai trực khi web lỗi ngoài giờ? (Nếu "không ai", nên chọn nền tảng tự restart như Railway/Fly.)
-2. Giữ hồ sơ sinh viên bao lâu sau khi dự án kết thúc? Ai trong nhóm được xem hồ sơ thật?
-3. Mức hiển thị thù lao/deadline nào đã được xác nhận để bật cờ "đã xác nhận"?
+1. ~~Hosting và ai trực khi lỗi?~~ → **Phong host (Cloudflare) và tự xử lý khi lỗi.**
+2. ~~Giữ hồ sơ bao lâu?~~ → **Chưa đặt hạn.** Không có xóa tự động; khi cần sẽ quyết sau.
+3. ~~Mức thù lao?~~ → **Phong đã thống nhất với đối tác.** Con số chưa nằm trong code: PL nhập ở Brief → "Thù lao sinh viên" rồi tích "đã xác nhận" thì mới hiện công khai.

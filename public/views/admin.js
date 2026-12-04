@@ -1,5 +1,5 @@
 // Project Lead workspace (#/admin/*).
-import { api } from '../api.js';
+import { api, MODE } from '../api.js';
 import { html, raw, chip, sample, toast, fmtDateTime, safeUrl, ask } from '../ui.js';
 import { on, onSubmit, onChange, render, go, state } from '../app.js';
 import { input, textarea, select, checks, slotGrid, checkbox, radios } from '../forms.js';
@@ -434,7 +434,16 @@ export async function importer() {
 export async function log() {
   guard();
   const ev = await api('GET', '/api/admin/events');
-  return layout('log', html`<h1>Nhật ký thao tác</h1><p class="small muted">Chỉ thêm, không sửa hay xóa. 300 dòng gần nhất.</p>
+  on('export', async () => {
+    const data = await api('GET', '/api/admin/export');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = `bridgework-backup-${data.exported_at.slice(0, 10)}.json`;
+    document.body.append(a); a.click(); a.remove();
+    toast('Đã tải bản sao lưu');
+  });
+  return layout('log', html`<div class="spread"><h1 style="margin:0">Nhật ký thao tác</h1>${MODE === 'server' ? html`<button class="btn sm secondary" data-act="export">Tải bản sao lưu (JSON)</button>` : ''}</div>
+    <p class="small muted">Chỉ thêm, không sửa hay xóa. 300 dòng gần nhất.</p>
     <div class="tbl-wrap"><table><thead><tr><th>Lúc</th><th>Ai</th><th>Đối tượng</th><th>Việc</th></tr></thead><tbody>
     ${ev.map(e => html`<tr><td class="small">${fmtDateTime(e.created_at)}</td><td class="small">${e.actor}</td><td class="mono small">${e.entity} ${e.entity_id}</td><td>${e.action}${e.detail ? html` <span class="small muted">— ${e.detail}</span>` : ''}</td></tr>`)}
     </tbody></table></div>`);

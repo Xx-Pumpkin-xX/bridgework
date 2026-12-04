@@ -112,3 +112,13 @@ test('wrong types on public routes are rejected, not thrown', () => {
   }
   assert.equal(w.call('POST', '/api/waitlist', { full_name: 123, email: {}, areas: 'not-an-area' }).status, 400);
 });
+
+test('export is PL-only and never contains password hashes', () => {
+  const w = world();
+  assert.equal(w.call('GET', '/api/admin/export', {}, w.research).status, 404);
+  const r = w.call('GET', '/api/admin/export', {}, w.pl);
+  assert.equal(r.status, 200);
+  assert.ok(r.body.tables.users.length >= 4);
+  assert.equal(JSON.stringify(r.body).includes('password_hash'), false);
+  assert.ok(r.body.tables.applications.length > 0);
+});

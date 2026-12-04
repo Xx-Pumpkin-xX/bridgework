@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseCsv, parseHours, parseAreas, parseDate } from '../shared/csv.js';
+import { parseCsv, parseHours, parseAreas, parseDate } from '../public/shared/csv.js';
 import { world } from './helpers.js';
 
 test('CSV parser handles quotes, commas and newlines in fields', () => {

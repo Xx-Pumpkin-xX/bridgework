@@ -1,16 +1,17 @@
-// BridgeWork server: static files + JSON API on node:http. No dependencies.
-// Configuration: every variable is listed in .env.example.
+// BridgeWork on Node (local or VPS): static files from public/ + the JSON API (server/api.js).
+// No dependencies. Configuration: every variable is listed in .env.example.
+// On Cloudflare the same API runs in worker/index.js instead.
 
 import http from 'node:http';
 import { readFileSync, existsSync, statSync, createReadStream, mkdirSync } from 'node:fs';
 import { join, resolve, extname, dirname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SqliteStore } from './store-sqlite.js';
-import { dispatch } from '../shared/service.js';
-import { seed } from '../shared/seed.js';
-import { hashPassword, verifyPassword, readCookie, setCookie, clearCookie, newToken, tokenHash } from './auth.js';
+import { handleApi, seedIfEmpty, ensureBootstrapPl, SECURITY_HEADERS } from './api.js';
+import { setScryptCost } from './auth.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const PUBLIC = join(ROOT, 'public');
 
 export function config(env = process.env) {
   return {
@@ -22,136 +23,73 @@ export function config(env = process.env) {
     publicOrigin: (env.PUBLIC_ORIGIN || '').replace(/\/$/, ''),
     sessionDays: Number(env.SESSION_DAYS || 7),
     trustProxy: env.TRUST_PROXY === '1',
+    scryptN: Number(env.SCRYPT_N || 16384),
   };
 }
 
 function readBuild() {
-  const f = join(ROOT, 'build-info.json');
-  try { return JSON.parse(readFileSync(f, 'utf8')); } catch { return { commit: 'unknown', branch: 'unknown', built_at: null, dirty: null }; }
+  try { return JSON.parse(readFileSync(join(ROOT, 'build-info.json'), 'utf8')); } catch { return { commit: 'unknown', branch: 'unknown', built_at: null, dirty: null }; }
 }
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webp': 'image/webp' };
-const SECURITY_HEADERS = {
-  'Content-Security-Policy': "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'same-origin',
-  'X-Frame-Options': 'DENY',
-};
-// Only these two folders are ever served.
-const STATIC_DIRS = { '/shared/': join(ROOT, 'shared'), '/': join(ROOT, 'public') };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 
 function send(res, status, body, headers = {}) {
-  const data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
+  const data = typeof body === 'string' ? body : JSON.stringify(body);
   res.writeHead(status, { ...SECURITY_HEADERS, 'Content-Type': typeof body === 'string' ? 'text/plain; charset=utf-8' : 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...headers });
   res.end(data);
 }
 
+// Only public/ is ever served; dotfiles and Cloudflare's _headers are not.
 function serveStatic(req, res, pathname) {
-  let base = STATIC_DIRS['/'], rel = pathname;
-  if (pathname.startsWith('/shared/')) { base = STATIC_DIRS['/shared/']; rel = pathname.slice('/shared'.length); }
   let file;
-  try { file = resolve(base, '.' + decodeURIComponent(rel)); } catch { return send(res, 400, 'Bad path'); }
-  if (file !== base && !file.startsWith(base + sep)) return send(res, 404, 'Not found');
+  try { file = resolve(PUBLIC, '.' + decodeURIComponent(pathname)); } catch { return send(res, 400, 'Bad path'); }
+  if (file !== PUBLIC && !file.startsWith(PUBLIC + sep)) return send(res, 404, 'Not found');
+  if (/(^|[\\/])[._]/.test(file.slice(PUBLIC.length))) return send(res, 404, 'Not found');
   if (!existsSync(file) || statSync(file).isDirectory()) {
     if (extname(pathname)) return send(res, 404, 'Not found');
-    file = join(STATIC_DIRS['/'], 'index.html'); // SPA fallback
+    file = join(PUBLIC, 'index.html');
   }
   res.writeHead(200, { ...SECURITY_HEADERS, 'Content-Type': MIME[extname(file)] || 'application/octet-stream', 'Cache-Control': extname(file) === '.html' ? 'no-cache' : 'public, max-age=300' });
   createReadStream(file).pipe(res);
 }
 
-function readBody(req, limit = 3 * 1024 * 1024) {
+function readBody(req, limit = 3 * 1024 * 1024 + 1) {
   return new Promise((ok, fail) => {
     let size = 0; const chunks = [];
-    req.on('data', c => { size += c.length; if (size > limit) { fail(Object.assign(new Error('Body too large'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('data', c => { size += c.length; if (size > limit) { req.destroy(); ok('x'.repeat(limit)); } else chunks.push(c); });
     req.on('end', () => ok(Buffer.concat(chunks).toString('utf8')));
     req.on('error', fail);
   });
 }
 
-/** Cross-site write protection: JSON content type (forces a CORS preflight we never answer) + Origin match. */
-export function writeAllowed(req, cfg) {
-  const ct = String(req.headers['content-type'] || '');
-  if (!ct.toLowerCase().startsWith('application/json')) return { ok: false, why: 'content-type' };
-  const origin = req.headers.origin;
-  const site = req.headers['sec-fetch-site'];
-  if (site && !['same-origin', 'none'].includes(site)) return { ok: false, why: 'sec-fetch-site' };
-  if (origin) {
-    const proto = cfg.trustProxy ? String(req.headers['x-forwarded-proto'] || 'http').split(',')[0] : (req.socket.encrypted ? 'https' : 'http');
-    const expected = cfg.publicOrigin || `${proto}://${req.headers.host}`;
-    if (origin !== expected) return { ok: false, why: 'origin' };
-  }
-  return { ok: true };
-}
-
 export function createServer(cfg = config(), { log = console.log } = {}) {
+  setScryptCost(cfg.scryptN);
   mkdirSync(dirname(cfg.dbFile), { recursive: true });
   const store = new SqliteStore(cfg.dbFile, { log });
   const build = readBuild();
-  const doSeed = scenario => seed(store, { hash: hashPassword, verify: verifyPassword }, scenario);
-  if (store.find('users').length === 0) {
-    if (cfg.demo) { const c = doSeed('matching'); log(`[seed] empty database + DEMO_MODE=1 → loaded scenario "matching": ${JSON.stringify(c)}`); }
-    else log('[setup] no accounts yet. Create a Project Lead: npm run create-pl -- <email> <name>');
-  }
-  const loginAttempts = new Map(); // ip -> [timestamps]
-  const ipOf = req => (cfg.trustProxy ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '') || req.socket.remoteAddress || '?';
+  seedIfEmpty(store, cfg, log);
+  ensureBootstrapPl(store, { email: process.env.PL_EMAIL, password: process.env.PL_PASSWORD, name: process.env.PL_NAME }, log);
+  const state = { loginAttempts: new Map() };
 
   const server = http.createServer(async (req, res) => {
     const t0 = Date.now();
     res.on('finish', () => log(`${req.method} ${req.url.split('?')[0]} ${res.statusCode} ${Date.now() - t0}ms`));
     try {
-      const url = new URL(req.url, 'http://x');
-      const pathname = url.pathname;
-      if (pathname === '/healthz') return send(res, 200, { ok: true, build, demo: cfg.demo });
-      if (!pathname.startsWith('/api/')) {
+      const proto = cfg.trustProxy ? String(req.headers['x-forwarded-proto'] || 'http').split(',')[0].trim() : (req.socket.encrypted ? 'https' : 'http');
+      const url = new URL(req.url, `${proto}://${req.headers.host || 'localhost'}`);
+      if (url.pathname !== '/healthz' && !url.pathname.startsWith('/api/')) {
         if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
-        return serveStatic(req, res, pathname);
+        return serveStatic(req, res, url.pathname);
       }
-      const method = req.method;
-      let body = {};
-      if (method !== 'GET') {
-        const chk = writeAllowed(req, cfg);
-        if (!chk.ok) return send(res, 403, { error: 'Yêu cầu bị chặn (cross-site)', why: chk.why });
-        const raw = await readBody(req);
-        try { body = raw ? JSON.parse(raw) : {}; } catch { return send(res, 400, { error: 'JSON không hợp lệ' }); }
-      }
-      if (pathname === '/api/auth/login' && method === 'POST') {
-        const ip = ipOf(req); const now = Date.now();
-        const recent = (loginAttempts.get(ip) || []).filter(t => now - t < 10 * 60_000);
-        if (recent.length >= 10) return send(res, 429, { error: 'Thử đăng nhập quá nhiều lần. Đợi 10 phút.' });
-        recent.push(now); loginAttempts.set(ip, recent);
-      }
-      // session
-      const token = readCookie(req.headers.cookie);
-      let user = null, sessionId = null;
-      if (token) {
-        const s = store.getSession(tokenHash(token));
-        if (s) { user = store.get('users', s.user_id); sessionId = s.id; }
-      }
-      const headers = {};
-      const ctx = {
-        store, user, body, query: Object.fromEntries(url.searchParams), demoEnabled: cfg.demo, build,
-        seed: scenario => { const c = doSeed(scenario); return c; },
-        auth: {
-          hash: hashPassword, verify: verifyPassword,
-          startSession(u) {
-            const tok = newToken();
-            const exp = new Date(Date.now() + cfg.sessionDays * 86400_000).toISOString();
-            store.createSession(tokenHash(tok), u.id, exp);
-            headers['Set-Cookie'] = setCookie(tok, cfg.sessionDays * 86400, { secure: cfg.secureCookie });
-          },
-          endSession() {
-            if (sessionId) store.deleteSession(sessionId);
-            headers['Set-Cookie'] = clearCookie({ secure: cfg.secureCookie });
-          },
-        },
-      };
-      const out = dispatch(method, pathname, ctx);
-      if (pathname === '/api/admin/demo/reset' && out.status === 200) headers['Set-Cookie'] = clearCookie({ secure: cfg.secureCookie });
-      return send(res, out.status, out.body, headers);
+      const ip = (cfg.trustProxy ? String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() : '') || req.socket.remoteAddress || '?';
+      const out = await handleApi(
+        { method: req.method, url, ip, headers: { get: n => req.headers[n.toLowerCase()] }, readBody: () => readBody(req) },
+        { store, cfg, build, state, log },
+      );
+      return send(res, out.status, out.body, out.headers);
     } catch (e) {
       log(`[error] ${req.method} ${req.url}: ${e && e.stack || e}`);
-      if (!res.headersSent) send(res, e.status || 500, { error: e.status === 413 ? 'Dữ liệu gửi lên quá lớn' : 'Lỗi máy chủ' });
+      if (!res.headersSent) send(res, 500, { error: 'Lỗi máy chủ' });
     }
   });
   const purge = setInterval(() => store.purgeSessions(), 3600_000); purge.unref();
@@ -159,7 +97,6 @@ export function createServer(cfg = config(), { log = console.log } = {}) {
   return { server, store, build };
 }
 
-// Run directly
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   process.on('unhandledRejection', e => console.error('[unhandledRejection]', e));
   process.on('uncaughtException', e => console.error('[uncaughtException]', e));

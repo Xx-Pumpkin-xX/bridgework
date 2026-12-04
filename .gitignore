@@ -25,3 +25,7 @@ Thumbs.db
 .vscode/
 .idea/
 shots/
+
+# Cloudflare local state
+.wrangler/
+.dev.vars
