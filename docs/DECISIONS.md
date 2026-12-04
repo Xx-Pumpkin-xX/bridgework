@@ -38,7 +38,7 @@ _Nguồn yêu cầu: "BridgeWork — Bàn giao yêu cầu cho bạn làm tech" (
 ## Giả định (chưa có câu trả lời — sửa ở đây khi nhóm chốt)
 
 - A1. ~~Tên, mã, brief task F&B chưa thống nhất~~ → **Đã chốt 2026-12-04:** dùng tên, mã, brief do Claude soạn ("Chân dung khách Gen Z & kế hoạch nội dung", **BW-T001**) cho demo. Bản thật sau này PL nhập trong Khu PL (mã do hệ thống tự cấp), không cần sửa code.
-- A2. **Logo và mascot Hải đã có (2026-12-04)**, tách nền trong suốt tại `public/brand/` (logo navy, logo sáng cho header navy, mark, favicon, `hai.webp`). Bộ nhận diện trên Canva chưa đọc được (cần đăng nhập) — màu và font vẫn theo spec. Nội dung trang chủ, link liên hệ/fanpage: vẫn chưa có.
+- A2. **Logo và mascot Hải đã có (2026-12-04)**, tách nền trong suốt tại `public/brand/` (logo navy, logo sáng cho header navy, mark, favicon, `hai.webp`). Bộ nhận diện Canva "BridgeWork – Brand Identity" v1 đã đọc qua kết nối Canva: màu trùng spec; thêm font phụ **Roboto Mono** (mã task, deadline, nhãn); slogan "Có task thật, mới có tự tin thật.", dòng định vị "PL đầu tiên giao bạn một việc thật" và giọng Hải ("Task nè! Làm xong là mình vỗ tay.", 4 lời hứa) lấy nguyên từ Canva; hero dùng nền vàng như ảnh bìa. Nội dung trang chủ, link liên hệ/fanpage: vẫn chưa có.
 - A3. Khung giờ check-in = thứ × buổi (sáng/chiều/tối). Một task có một buổi check-in cố định.
 - A4. "Trùng buổi check-in" = buổi check-in của task trùng với buổi check-in của một đội khác mà sinh viên đã được chốt. "Vướng buổi check-in" = sinh viên không rảnh buổi đó.
 - A5. Yêu cầu SME trên 4 tuần không bị chặn; được gắn cờ "Cần tư vấn / chia chặng" để PL xử lý.

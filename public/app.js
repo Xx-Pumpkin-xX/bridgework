@@ -76,7 +76,7 @@ function shell(path, content) {
   </div></header>
   <main id="main" tabindex="-1">${content}</main>
   <footer class="site"><div class="wrap spread">
-    <div><img src="brand/logo.png" width="565" height="120" alt="BridgeWork" style="height:26px;width:auto;display:block;margin-bottom:6px">Dự án thật 2–4 tuần cho sinh viên, từ SME/startup.<br>
+    <div><img src="brand/logo.png" width="565" height="120" alt="BridgeWork" style="height:26px;width:auto;display:block;margin-bottom:6px">Có task thật, mới có tự tin thật.<br>
       <span class="muted">Liên hệ & fanpage: <em>nhóm sẽ cung cấp</em>.</span></div>
     <div class="row"><a href="#/sme">Gửi nhu cầu dự án</a><a href="#/waitlist">Vào danh sách chờ</a></div>
   </div></footer>`;

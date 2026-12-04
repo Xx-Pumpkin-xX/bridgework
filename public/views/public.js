@@ -27,8 +27,9 @@ export async function home() {
   return html`
   <section class="hero"><div class="wrap hero-grid">
     <div>
-      <h1>Làm <span class="hl">dự án thật</span> cho doanh nghiệp, thay vì chờ một kỳ thực tập.</h1>
-      <p class="lead">BridgeWork nhận nhu cầu từ SME và startup, chia thành task 2–4 tuần với đầu ra rõ ràng, rồi ghép từng vai trò với sinh viên phù hợp. Mỗi đội có một Project Lead theo sát từ brief đến nghiệm thu.</p>
+      <span class="pill">PL đầu tiên giao bạn một việc thật</span>
+      <h1>Có task thật, mới có tự tin thật.</h1>
+      <p class="lead">BridgeWork giao cho sinh viên những task thật, nhỏ, làm được ngay, có PL review trên sản phẩm. Không thêm lời khuyên — chỉ thêm một việc thật để bạn làm trọn, trong 2–4 tuần cùng một doanh nghiệp thật.</p>
       <div class="row"><a class="btn lg" href="#/tasks">Tìm task / Vào danh sách chờ</a><a class="btn lg secondary" href="#/sme">Gửi nhu cầu dự án</a></div>
     </div>
     <figure class="board" aria-label="Minh họa: Hải, Project Lead, vừa chốt đội cho một task">
@@ -43,10 +44,16 @@ export async function home() {
         <div class="small">Check-in chung: <strong>Thứ 4 tối</strong></div>
         <span class="stamp done big">Đã chốt</span>
       </article>
-      <p class="bubble-hai"><strong>Hải — Project Lead</strong><br>Đủ vai, đủ giờ, chung buổi check-in. Chốt đội!</p>
+      <p class="bubble-hai"><strong>Hải · PL của bạn</strong><br>Task nè! Làm xong là mình vỗ tay.</p>
       <img class="hai-img" src="brand/hai.webp" width="627" height="640" alt="Hải, hải cẩu vàng đeo thẻ PL, giơ phiếu task BridgeWork">
       <figcaption class="small muted">Minh họa với dữ liệu mẫu</figcaption>
     </figure>
+  </div></section>
+
+  <section class="band"><div class="wrap stack">
+    <div class="spread"><h2 style="margin:0">Hải · PL của bạn</h2><span class="quote-hai">"Task nè! Làm xong là mình vỗ tay."</span></div>
+    <p class="muted" style="margin:0">Từng chỉ "biểu diễn" để được vỗ tay. Giờ Hải giao bạn chuyến bơi thật đầu tiên.</p>
+    <ul class="promises"><li>Tin bạn trước</li><li>Giao task rõ ràng</li><li>Review sản phẩm, không phán xét</li><li>Vỗ tay khi bạn DONE</li></ul>
   </div></section>
 
   <section class="band alt"><div class="wrap stack">
